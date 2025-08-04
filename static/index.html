@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>35km Çevresel Fiyat Karşılaştırma</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-home"></i>
+                    <h1>Fiyat Karşılaştırma</h1>
+                </div>
+                <p class="subtitle">35km çevresinde konut fiyatlarını analiz edin</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Search Form -->
+            <section class="search-section">
+                <div class="card">
+                    <h2><i class="fas fa-search"></i> Arama Kriterleri</h2>
+                    <form id="searchForm" class="search-form">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="lat">Enlem (Latitude)</label>
+                                <input type="number" id="lat" name="lat" step="any" value="36.8347" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="lon">Boylam (Longitude)</label>
+                                <input type="number" id="lon" name="lon" step="any" value="28.6526" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="radius">Yarıçap (km)</label>
+                                <input type="number" id="radius" name="radius" value="35" min="1" max="100">
+                            </div>
+                            <div class="form-group">
+                                <label for="currency">Para Birimi</label>
+                                <select id="currency" name="currency">
+                                    <option value="TRY">TRY (Türk Lirası)</option>
+                                    <option value="USD">USD (Amerikan Doları)</option>
+                                    <option value="EUR">EUR (Euro)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="propertyType">Emlak Türü</label>
+                                <select id="propertyType" name="propertyType">
+                                    <option value="">Tümü</option>
+                                    <option value="apartment">Apartman</option>
+                                    <option value="house">Müstakil Ev</option>
+                                    <option value="villa">Villa</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="minArea">Min. Alan (m²)</label>
+                                <input type="number" id="minArea" name="minArea" value="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="maxArea">Max. Alan (m²)</label>
+                                <input type="number" id="maxArea" name="maxArea" value="1000" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="maxAge">Max. Bina Yaşı</label>
+                                <input type="number" id="maxAge" name="maxAge" min="0" max="100">
+                            </div>
+                        </div>
+                        <div class="form-options">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="removeOutliers" name="removeOutliers">
+                                <span class="checkmark"></span>
+                                Aykırı değerleri çıkar
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Ara
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section" id="resultsSection" style="display: none;">
+                <div class="results-header">
+                    <h2><i class="fas fa-chart-bar"></i> Sonuçlar</h2>
+                    <div class="results-actions">
+                        <button id="exportBtn" class="btn btn-secondary">
+                            <i class="fas fa-download"></i> Dışa Aktar
+                        </button>
+                        <button id="clearBtn" class="btn btn-outline">
+                            <i class="fas fa-times"></i> Temizle
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Statistics Cards -->
+                <div class="stats-grid" id="statsGrid">
+                    <!-- Stats will be populated here -->
+                </div>
+
+                <!-- Results Table -->
+                <div class="card">
+                    <div class="table-header">
+                        <h3><i class="fas fa-list"></i> İlan Listesi</h3>
+                        <div class="table-controls">
+                            <input type="text" id="searchTable" placeholder="Ara..." class="search-input">
+                            <select id="sortBy" class="sort-select">
+                                <option value="price_per_m2">m² Fiyatı</option>
+                                <option value="price">Toplam Fiyat</option>
+                                <option value="area_m2">Alan</option>
+                                <option value="building_age">Bina Yaşı</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table id="resultsTable" class="results-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Fiyat</th>
+                                    <th>m² Fiyatı</th>
+                                    <th>Alan (m²)</th>
+                                    <th>Bina Yaşı</th>
+                                    <th>Emlak Türü</th>
+                                    <th>İlan Tarihi</th>
+                                    <th>Mesafe (km)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="resultsTableBody">
+                                <!-- Results will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Loading Spinner -->
+            <div id="loadingSpinner" class="loading-spinner" style="display: none;">
+                <div class="spinner"></div>
+                <p>Aranıyor...</p>
+            </div>
+
+            <!-- Error Message -->
+            <div id="errorMessage" class="error-message" style="display: none;">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span id="errorText"></span>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2024 Fiyat Karşılaştırma Sistemi. Demo uygulaması.</p>
+        </footer>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html> 
